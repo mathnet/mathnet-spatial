@@ -140,15 +140,11 @@ namespace MathNet.Spatial.Tests.Euclidean
             }
         }
 
-        [Test]
-        public void ConvexHullHonorsDirectionForTriangle()
+        [TestCase("0,0;1,0;0,1")] // counter-clockwise input
+        [TestCase("0,0;0,1;1,0")] // clockwise input
+        public void ConvexHullHonorsDirectionForTriangle(string pointsString)
         {
-            var points = new[]
-            {
-                new Point2D(0, 0),
-                new Point2D(1, 0),
-                new Point2D(0, 1)
-            };
+            var points = pointsString.Split(';').Select(x => Point2D.Parse(x)).ToList();
 
             var defaultHull = Polygon2D.GetConvexHullFromPoints(points);
             var clockwiseHull = Polygon2D.GetConvexHullFromPoints(points, true);
@@ -160,6 +156,15 @@ namespace MathNet.Spatial.Tests.Euclidean
             Assert.That(SignedArea(defaultHull), Is.LessThan(0));
             Assert.That(SignedArea(clockwiseHull), Is.LessThan(0));
             Assert.That(SignedArea(counterClockwiseHull), Is.GreaterThan(0));
+        }
+
+        [TestCase("0,0;1,1;2,2")]
+        [TestCase("0,0;0,0;1,0")]
+        [TestCase("0,0;1,1;2,2;3,3;4,4")]
+        public void ConvexHullOfDegeneratePointsThrows(string pointsString)
+        {
+            var points = pointsString.Split(';').Select(x => Point2D.Parse(x)).ToList();
+            Assert.Throws<ArgumentException>(() => Polygon2D.GetConvexHullFromPoints(points));
         }
 
         [TestCase("0,0;0.4,0;0.5,0;0.6,0;1,0;1,.25;1,.75;1,1;0,1;0,0.5", "1,0;1,1;0,1;0,0")]
