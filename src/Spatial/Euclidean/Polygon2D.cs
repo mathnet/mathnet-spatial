@@ -152,6 +152,10 @@ namespace MathNet.Spatial.Euclidean
         /// If true, clockwise. Otherwise counter clockwise
         /// </param>
         /// <returns>A polygon.</returns>
+        /// <exception cref="ArgumentException">
+        /// Thrown when fewer than three points are given, or when the points are collinear or coincident
+        /// so that the convex hull has fewer than three distinct vertices.
+        /// </exception>
         public static Polygon2D GetConvexHullFromPoints(IEnumerable<Point2D> pointList, bool clockWise = true)
         {
             int count = pointList.Count();
@@ -163,19 +167,18 @@ namespace MathNet.Spatial.Euclidean
                 throw new ArgumentException("Must have at least 3 points in the polygon to compute the convex hull");
             }
 
-            if (count <= 3)
-            {
-                return new Polygon2D(pointList);
-            }
-
             var chull = new ConvexHull(pointList, false);
             chull.CalcConvexHull();
             var hullPoints = chull.GetResultsAsArrayOfPoint();
+            if (hullPoints.Length < 3)
+            {
+                throw new ArgumentException("The points are collinear or coincident, so their convex hull is not a polygon");
+            }
 
             // Order the hull points by angle to the centroid
             var centroid = Point2D.Centroid(hullPoints);
             var xAxis = new Vector2D(1, 0);
-            var results = (from x in hullPoints select new Tuple<Angle, Point2D>(centroid.VectorTo(x).SignedAngleTo(xAxis, clockWise), x)).ToList();
+            var results = (from x in hullPoints select new Tuple<Angle, Point2D>(xAxis.SignedAngleTo(centroid.VectorTo(x), clockWise), x)).ToList();
             results.Sort((a, b) => a.Item1.CompareTo(b.Item1));
 
             return new Polygon2D(from x in results select x.Item2);
