@@ -15,6 +15,14 @@ namespace MathNet.Spatial.Tests.Units
         private const double DegToRad = Math.PI / 180;
 
         [Test]
+        [SetCulture("tr-TR")]
+        public void ParseUppercaseRadiansUnderTurkishCulture()
+        {
+            var angle = Angle.Parse("1.5 RADIANS", CultureInfo.InvariantCulture);
+            Assert.AreEqual(1.5, angle.Radians, Tolerance);
+        }
+
+        [Test]
         public void OperatorCompare()
         {
             var one = Angle.FromRadians(1);
