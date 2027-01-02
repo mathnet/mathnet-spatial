@@ -251,14 +251,14 @@ namespace MathNet.Spatial.Euclidean
         }
 
         /// <summary>
-        /// Subtract a floating point number from a quaternion.
+        /// Subtract a quaternion from a floating point number.
         /// </summary>
-        /// <param name="d">a number to subtract</param>
-        /// <param name="q">a quaternion</param>
+        /// <param name="d">a number</param>
+        /// <param name="q">a quaternion to subtract</param>
         /// <returns>A new quaternion</returns>
         public static Quaternion operator -(double d, Quaternion q)
         {
-            return new Quaternion(d - q.Real, q.x, q.y, q.z);
+            return new Quaternion(d - q.Real, -q.x, -q.y, -q.z);
         }
 
         /// <summary>
@@ -686,8 +686,21 @@ namespace MathNet.Spatial.Euclidean
         /// <returns>The square root of the quaternion</returns>
         public Quaternion Sqrt()
         {
-            var arg = Arg * 0.5;
-            return NormalizedVector * (Math.Sin(arg) + (Math.Cos(arg) * Math.Sqrt(w)));
+            if (this == Zero)
+            {
+                return Zero;
+            }
+
+            // Norm - |w| would cancel near the real axis, so the smaller part is found from the larger one.
+            var larger = Math.Sqrt((Norm + Math.Abs(w)) / 2);
+            if (w >= 0)
+            {
+                return larger + (Vector / (2 * larger));
+            }
+
+            // A negative real number has a root along every imaginary direction, take i like the complex square root.
+            var direction = Vector == Zero ? new Quaternion(0, 1, 0, 0) : NormalizedVector;
+            return (Vector.Norm / (2 * larger)) + (direction * larger);
         }
 
         /// <summary>
