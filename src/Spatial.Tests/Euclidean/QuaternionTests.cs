@@ -82,7 +82,7 @@ namespace MathNet.Spatial.Tests.Euclidean
             Assert.AreEqual(new Quaternion(-1, -2, -3, -4), new Quaternion(0, 0, 0, 0) - new Quaternion(1, 2, 3, 4));
             Assert.AreEqual(Quaternion.Zero, new Quaternion(0, 0, 0, 0) - Quaternion.Zero);
             Assert.AreEqual(-Quaternion.One, new Quaternion(0, 0, 0, 0) - Quaternion.One);
-            Assert.AreEqual(new Quaternion(0, 2, 3, 4), 1 - new Quaternion(1, 2, 3, 4));
+            Assert.AreEqual(new Quaternion(0, -2, -3, -4), 1 - new Quaternion(1, 2, 3, 4));
             Assert.AreEqual(new Quaternion(0, 2, 3, 4), new Quaternion(1, 2, 3, 4) - 1);
         }
 
@@ -199,6 +199,22 @@ namespace MathNet.Spatial.Tests.Euclidean
         public Quaternion CanCalculatePowerInt(Quaternion q1, int k)
         {
             return q1.Pow(k);
+        }
+
+        [TestCase(0, 0, 0, 0)]
+        [TestCase(4, 0, 0, 0)]
+        [TestCase(-4, 0, 0, 0)]
+        [TestCase(0, 0, 2, 0)]
+        [TestCase(1, 2, 3, 4)]
+        [TestCase(-1, 2, -3, 4)]
+        [TestCase(1, 1e-9, 0, 0)]
+        [TestCase(-1, 1e-9, 0, 0)]
+        public void CanCalculateSqrt(double a, double b, double c, double d)
+        {
+            var q = new Quaternion(a, b, c, d);
+            var root = q.Sqrt();
+            Assert.IsTrue((root * root).Equals(q, 1e-12));
+            Assert.GreaterOrEqual(root.Real, 0);
         }
 
         [Test]
